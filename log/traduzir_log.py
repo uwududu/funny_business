@@ -408,7 +408,7 @@ class JanelaConfigMySQL(tk.Toplevel):
 class AppTradutor(tk.Tk):
     def __init__(self, arquivo_inicial: str = ""):
         super().__init__()
-        self.title("Tradutor de Logs de Teclado (.txt)")
+        self.title("Tradutor de Logs de Teclado (.txt / .log)")
         self.geometry("820x620")
         self.minsize(700, 500)
 
@@ -434,14 +434,14 @@ class AppTradutor(tk.Tk):
 
         titulo = ttk.Label(
             main_frame,
-            text="Tradutor de Teclas / Logs (.txt)",
+            text="Tradutor de Teclas / Logs (.txt / .log)",
             font=("Comic Sans MS", 14, "bold")
         )
         titulo.pack(anchor="w", pady=(0, 5))
 
         descricao = ttk.Label(
             main_frame,
-            text="Anexe o arquivo .txt para traduzir caracteres por linha e códigos como key.vk_160.",
+            text="Anexe o arquivo (.txt ou .log) para traduzir caracteres por linha e códigos como key.vk_160.",
             font=("Comic Sans MS", 9)
         )
         descricao.pack(anchor="w", pady=(0, 15))
@@ -558,8 +558,13 @@ class AppTradutor(tk.Tk):
 
     def _procurar_arquivo(self):
         caminho = filedialog.askopenfilename(
-            title="Selecione o arquivo de log .txt",
-            filetypes=[("Arquivos de Texto", "*.txt"), ("Todos os Arquivos", "*.*")]
+            title="Selecione o arquivo de log (.txt ou .log)",
+            filetypes=[
+                ("Arquivos de Log e Texto", "*.txt *.log"),
+                ("Arquivos de Log", "*.log"),
+                ("Arquivos de Texto", "*.txt"),
+                ("Todos os Arquivos", "*.*")
+            ]
         )
         if caminho:
             self.var_caminho.set(caminho)
@@ -587,7 +592,7 @@ class AppTradutor(tk.Tk):
     def _traduzir_e_salvar(self):
         caminho_origem = self.var_caminho.get().strip()
         if not caminho_origem:
-            messagebox.showwarning("Atenção", "Por favor, anexe um arquivo .txt de entrada antes de salvar.")
+            messagebox.showwarning("Atenção", "Por favor, anexe um arquivo (.txt ou .log) de entrada antes de salvar.")
             return
 
         try:
@@ -602,7 +607,11 @@ class AppTradutor(tk.Tk):
                 initialdir=pasta_origem,
                 initialfile=nome_sugerido,
                 defaultextension=".txt",
-                filetypes=[("Arquivos de Texto", "*.txt"), ("Todos os Arquivos", "*.*")]
+                filetypes=[
+                    ("Arquivos de Texto", "*.txt"),
+                    ("Arquivos de Log", "*.log"),
+                    ("Todos os Arquivos", "*.*")
+                ]
             )
 
             if not caminho_destino:
@@ -625,7 +634,7 @@ class AppTradutor(tk.Tk):
     def _salvar_no_banco(self):
         caminho_origem = self.var_caminho.get().strip()
         if not caminho_origem:
-            messagebox.showwarning("Atenção", "Por favor, anexe um arquivo .txt de entrada antes de salvar no MySQL.")
+            messagebox.showwarning("Atenção", "Por favor, anexe um arquivo (.txt ou .log) de entrada antes de salvar no MySQL.")
             return
 
         try:
