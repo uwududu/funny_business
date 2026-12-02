@@ -1,0 +1,93 @@
+{
+  "name": "cyka blyat",
+  "displayName": "cyka blyat",
+  "description": "Габриэль, Идиот, Лердао",
+  "version": "0.2.0",
+  "publisher": "devtools-utils",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Formatters",
+    "Other"
+  ],
+  "keywords": [
+    "semicolon",
+    "whitespace",
+    "formatter",
+    "productivity",
+    "editing"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./src/extension.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "smartSemicolon.insertAtLineEnd",
+        "title": "Smart Semicolon: Inserir ';' no final da linha"
+      },
+      {
+        "command": "smartSemicolon.trimTrailingWhitespace",
+        "title": "Smart Semicolon: Limpar espaços no final das linhas"
+      },
+      {
+        "command": "smartSemicolon.normalizePunctuation",
+        "title": "Smart Semicolon: Normalizar pontuação para ASCII"
+      },
+      {
+        "command": "smartSemicolon.toggle",
+        "title": "Smart Semicolon: Ativar / Desativar"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "smartSemicolon.insertAtLineEnd",
+        "key": "alt+;",
+        "when": "editorTextFocus && !editorReadonly"
+      }
+    ],
+    "configuration": {
+      "title": "Smart Semicolon & Trim",
+      "properties": {
+        "smartSemicolon.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ativa ou desativa os recursos de pontuação inteligente do Smart Semicolon."
+        },
+        "smartSemicolon.trimWhitespaceOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Remove automaticamente espaços e tabulações sobrando no final das linhas ao salvar."
+        },
+        "smartSemicolon.languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Lista opcional de IDs de linguagem onde a extensão atua (ex.: [\"javascript\", \"typescript\", \"c\"]). Se vazio, atua em todas."
+        },
+        "smartSemicolon.parserSensitivity": {
+          "type": "number",
+          "default": 0.15,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Sensibilidade da análise incremental de pontuação em segundo plano (0.0 a 1.0)."
+        },
+        "smartSemicolon.analysisDelayMs": {
+          "type": "number",
+          "default": 1500,
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Atraso máximo em milissegundos para o analisador incremental processar a linha atual (0 para imediato)."
+        }
+      }
+    }
+  }
+}
