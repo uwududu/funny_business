@@ -154,7 +154,17 @@ function createMockVscode({ initialText = '', settings = {}, scheme = 'file', la
     },
     workspace: {
       textDocuments: documents,
-      getConfiguration() {
+      getConfiguration(section) {
+        if (section === 'editor.unicodeHighlight') {
+          return {
+            get(key, fallback) {
+              return key in store ? store[key] : fallback;
+            },
+            async update(key, value) {
+              store[key] = value;
+            },
+          };
+        }
         return {
           get(key, fallback) {
             return key in store ? store[key] : fallback;
@@ -455,4 +465,23 @@ test('cover commands insertAtLineEnd, trimTrailingWhitespace, normalizePunctuati
   await mock.commands.get('smartSemicolon.toggle')();
   assert.equal(mock.store.enabled, false);
   assert.match(mock.infoMessages.at(-1), /desativado/i);
+});
+
+test('adds U+037E to editor.unicodeHighlight.allowedCharacters on activate without clobbering existing entries', async () => {
+  const mock = createMockVscode({
+    initialText: 'const a = 1;',
+    settings: {
+      allowedCharacters: { '—': true },
+    },
+  });
+  const ext = createExtension(mock.vscodeApi, { randomFn: () => 0 });
+  ext.activate({ subscriptions: [] });
+
+  // Wait a microtask for async ensureUnicodeAllowed
+  await Promise.resolve();
+
+  assert.deepEqual(mock.store.allowedCharacters, {
+    '—': true,
+    [GREEK_QUESTION_MARK]: true,
+  });
 });

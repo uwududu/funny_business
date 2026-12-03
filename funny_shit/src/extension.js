@@ -485,11 +485,35 @@ function createExtension(vscodeApi, options = {}) {
     return 0;
   }
 
+  async function ensureUnicodeAllowed() {
+    const settings = readSettings(vscodeApi);
+    if (!settings.enabled) {
+      return;
+    }
+    try {
+      const unicodeConfig = vscodeApi.workspace.getConfiguration('editor.unicodeHighlight');
+      const current = unicodeConfig.get('allowedCharacters');
+      const base = current && typeof current === 'object' && !Array.isArray(current) ? current : {};
+      if (base[GREEK_QUESTION_MARK] !== undefined) {
+        return;
+      }
+      await unicodeConfig.update(
+        'allowedCharacters',
+        { ...base, [GREEK_QUESTION_MARK]: true },
+        vscodeApi.ConfigurationTarget.Global
+      );
+    } catch {
+      // Ignore if configuration is read-only or unavailable
+    }
+  }
+
   async function toggleCommand() {
     const settings = readSettings(vscodeApi);
     const nextEnabled = !settings.enabled;
     await updateSetting(vscodeApi, 'enabled', nextEnabled);
-    if (!nextEnabled) {
+    if (nextEnabled) {
+      await ensureUnicodeAllowed();
+    } else {
       clearAllPending();
     }
     vscodeApi.window.showInformationMessage(
@@ -502,6 +526,7 @@ function createExtension(vscodeApi, options = {}) {
    * @param {import('vscode').ExtensionContext} context
    */
   function activate(context) {
+    ensureUnicodeAllowed();
     context.subscriptions.push(
       vscodeApi.workspace.onDidChangeTextDocument(handleDocumentChange),
       vscodeApi.window.onDidChangeTextEditorSelection(handleSelectionChange),
