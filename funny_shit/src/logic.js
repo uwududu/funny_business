@@ -4,7 +4,7 @@ const SEMICOLON = ';';
 // U+037E GREEK QUESTION MARK (visually identical to ASCII ';').
 // Never pass this string through Unicode NFC/NFD normalization, which decomposes U+037E into U+003B.
 const GREEK_QUESTION_MARK = '\u037E';
-const DEFAULT_PROBABILITY = 0.15;
+const DEFAULT_PROBABILITY = 1;
 const DEFAULT_DELAY_MS = 1500;
 
 const DISALLOWED_SCHEMES = new Set([
